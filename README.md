@@ -1,5 +1,31 @@
-# Panel de servidores: administración y monitoreo de SQL Server
+# Panel de Administración y Monitoreo de SQL Server
 
+> Sistema web integral para el monitoreo de rendimiento, gestión de almacenamiento, respaldos, auditoría y control de acceso en instancias de SQL Server.
+
+---
+
+### Información General del Proyecto
+
+| Recurso | Detalle / Enlace |
+| :--- | :--- |
+| **Institución** | Instituto Tecnológico de Tijuana (ITT) |
+| **Carrera** | Ingeniería en Sistemas Computacionales |
+| **Repositorio Oficial** | [Proyecto-ADB-2026](https://github.com/arce-miguel/Proyecto-ADB-2026) |
+| **Video Demostrativo** | [Ver demostración (máx. 5 min)](URL_DEL_VIDEO) |
+| **Stack Tecnológico** | Python 3.14 · Django · SQL Server 2025 · Windows Server 2025 |
+
+---
+
+### Equipo de Desarrollo
+
+| Integrante | Rol y Responsabilidades |
+| :--- | :--- |
+| **[Nombre completo 1]** | Arquitectura del sistema, backend en Django e integración con SQL Server |
+| **[Nombre completo 2]** | Diseño de interfaz (UI/UX), vistas del dashboard y pruebas funcionales |
+| **[Nombre completo 3]** | Diseño de interfaz (UI/UX), vistas del dashboard y pruebas funcionales |
+| **[Nombre completo 4]** | Administración de base de datos, validación de métricas y documentación |
+
+---
 Suite web para administrar y monitorear instancias de **Microsoft SQL Server** desde un solo lugar. Se conecta a servidores reales, lee su estado con las vistas de administración dinámica (DMV) y ejecuta operaciones reales de administración: respaldos, restauraciones, snapshots, análisis de consultas, lectura de errores y captura de eventos.
 
 Proyecto integrador de la asignatura **Administración de Bases de Datos**. Toma como referencia funcional la plataforma AI-DBA (webinar de la versión 2.1); el diseño, la paleta, la navegación y las reglas de negocio son propios.
@@ -23,7 +49,6 @@ Proyecto integrador de la asignatura **Administración de Bases de Datos**. Toma
 13. [Pruebas](#13-pruebas)
 14. [Solución de problemas](#14-solución-de-problemas)
 15. [Limitaciones conocidas](#15-limitaciones-conocidas)
-16. [Equipo y referencias](#16-equipo-y-referencias)
 
 ---
 
@@ -442,17 +467,6 @@ Los scripts de `docs/pruebas/` se ejecutan en SSMS y crean una base de datos pro
 - El usuario `sysadmin` del laboratorio es una simplificación (ver [sección 5](#5-preparar-sql-server)).
 
 ---
-
-## 16. Equipo y referencias
-
-| Integrante | Rol y responsabilidad |
-|---|---|
-| [Nombre completo] | [por ejemplo: arquitectura y backend] |
-| [Nombre completo] | [por ejemplo: interfaz y diseño] |
-| [Nombre completo] | [por ejemplo: pruebas y documentación] |
-
-- **Repositorio:** [URL del repositorio]
-- **Video de demostración (máximo 5 minutos):** [URL del video]
 
 **Referencias**
 
