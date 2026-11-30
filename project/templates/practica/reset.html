@@ -1,0 +1,42 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Restablecer contraseña · Panel de servidores</title>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'practica/css/auth.css' %}">
+<script>try{if(localStorage.getItem('tema2')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+</head>
+<body>
+<div class="wrap" style="grid-template-columns:1fr">
+  <main class="stage" style="min-height:100vh">
+    <article class="card">
+      <h2>Restablecer contraseña</h2>
+      {% if valid %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <p class="lead">Escribe tu nueva contraseña.</p>
+        {% for e in errors %}<p class="note srv-err" role="alert">{{ e }}</p>{% endfor %}
+        <div class="f">
+          <label for="n-pass">Nueva contraseña</label>
+          <input id="n-pass" name="password" type="password" autocomplete="new-password" required>
+          <ul class="rules"><li>8 caracteres como mínimo</li><li>Una letra mayúscula</li><li>Un número</li></ul>
+        </div>
+        <div class="f">
+          <label for="n-conf">Confirmar contraseña</label>
+          <input id="n-conf" name="password2" type="password" autocomplete="new-password" required>
+        </div>
+        <button class="btn" type="submit">Guardar contraseña</button>
+      </form>
+      {% else %}
+      <form onsubmit="return false">
+        <p class="note srv-err" role="alert">Este enlace no es válido o ya expiró.</p>
+        <p class="foot"><a href="{% url 'login' %}#recuperar">Solicitar un enlace nuevo</a></p>
+      </form>
+      {% endif %}
+    </article>
+  </main>
+</div>
+</body>
+</html>

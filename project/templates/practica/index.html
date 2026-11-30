@@ -1,0 +1,579 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="csrf-token" content="{{ csrf_token }}">
+<title>Panel de servidores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'practica/css/dashboard.css' %}">
+</head>
+<body class="role-{{ role }}" data-must-change="{{ must_change|yesno:'1,0' }}">
+<div class="app">
+  <aside>
+    <div class="logo" aria-hidden="true">RG</div>
+    <div class="brand">Menú principal</div>
+    <nav aria-label="Principal">
+      <a class="on" href="#inicio" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>Inicio</a>
+      <a href="#servidores" data-go="server"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>Servidores</a>
+      <a href="#seguridad" data-go="security"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Seguridad</a>
+      <a href="#enlace" data-go="soon:Puerta de enlace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>Puerta de enlace</a>
+      <a href="#documentos" data-go="soon:Documentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg>Documentos</a>
+    </nav>
+    <details class="mods"><summary>Módulos</summary><nav id="mods" aria-label="Módulos"></nav></details>
+    <div class="group">Favoritos</div>
+    <nav class="fav" id="favs" aria-label="Favoritos"></nav>
+  </aside>
+
+  <main>
+    <header class="top">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input type="search" placeholder="Buscar servidores, logs…" aria-label="Buscar">
+      </div>
+      <button class="tema" id="tema" type="button" aria-pressed="false" title="Cambiar entre tema oscuro y claro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 004-4c0-4.4-4-8-9-8z"/><path d="M7.5 11h.01M10 7.5h.01M15 7.5h.01"/></svg>Tema: <span>Oscuro</span></button>
+      <button class="bell" id="bell" type="button" aria-label="Notificaciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg><span class="bdg" id="bell-n" hidden>0</span></button>
+      <span class="hello">Bienvenido, {{ request.user.first_name|default:request.user.username }}</span>
+      <div class="avatar" aria-hidden="true">{{ request.user.username|slice:":1"|upper }}</div>
+      <button class="tema" id="pw-btn" type="button">Contraseña</button>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="tema" type="submit">Salir</button></form>
+    </header>
+
+    <div id="v-server" hidden>
+    <section class="srv">
+      <div>
+        <h1 id="s-name">Servidor name</h1>
+        <div class="pills" id="tags" aria-label="Etiquetas del servidor"></div>
+      </div>
+      <button class="state" id="mon" type="button" aria-pressed="true" title="Activar o pausar el monitoreo"><span id="mon-t">Monitoreo activo</span><i></i></button>
+    </section>
+
+    <section class="actions" aria-label="Acciones">
+      <button class="act" id="refresh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.7M20 4v5h-5"/></svg><span>Actualizar datos</span></button>
+      <button class="act" id="cfg-open" type="button" data-go="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg><span>Configurar</span></button>
+    </section>
+
+    <p class="note" id="rf-note" role="alert" hidden style="margin:12px 28px 0"></p>
+    <section class="grid">
+      <article class="card">
+        <h2>Health score</h2>
+        <div class="body gauge">
+          <svg id="g-svg" viewBox="0 0 200 118" role="img" aria-label="Health score">
+            <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#1bb8d4"/><stop offset=".55" stop-color="#7ccb7a"/><stop offset="1" stop-color="#f7dd5a"/></linearGradient></defs>
+            <path d="M20 100a80 80 0 01160 0" fill="none" stroke="var(--bar)" stroke-width="18" stroke-linecap="round"/>
+            <path d="M20 100a80 80 0 01160 0" fill="none" id="g-arc" stroke="url(#gg)" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/>
+            <text id="g-n" x="100" y="86" text-anchor="middle" font-size="36" font-weight="700" fill="var(--text)">100</text>
+          </svg>
+          <span id="g-l">Excelente</span>
+          <div class="calc" id="g-calc"></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Disponibilidad</h2>
+        <div class="body">
+          <div class="row"><span>Último latido</span><b data-f="hb">Hace 2 segundos</b></div>
+          <div class="row"><span>Hora de arranque</span><b data-f="start">Fecha y hora</b></div>
+          <div class="row"><span>Tiempo en línea</span><b data-f="up">10 días y 2 horas</b></div>
+          <div class="row"><span>Monitoreo</span><b data-f="mon">Activo</b></div>
+          <div class="row"><span>Último chequeo</span><b data-f="chk"></b></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Backup</h2>
+        <div class="body">
+          <div class="row"><span>Último respaldo</span><b data-f="lastbk"></b></div>
+          <div class="row"><span>Respaldos registrados</span><b data-f="bkn"></b></div>
+          <button class="btn" type="button" data-go="backup">Ir a respaldo y recuperación</button>
+        </div>
+      </article>
+
+      <article class="card tall">
+        <h2>Información del sistema</h2>
+        <div class="body">
+          <div class="row"><span>Alias</span><b data-f="alias"></b></div>
+          <div class="row"><span>Instancia</span><b data-f="inst"></b></div>
+          <div class="row"><span>Plataforma</span><b data-f="plat"></b></div>
+          <div class="row"><span>Sistema operativo</span><b data-f="os"></b></div>
+          <div class="row"><span>Motor de BD</span><b data-f="engine"></b></div>
+          <div class="row"><span>Versión</span><b data-f="version"></b></div>
+          <div class="row"><span>Edición</span><b data-f="ed"></b></div>
+          <div class="row"><span>Dirección IP</span><b data-f="ip"></b></div>
+          <div class="row"><span>Host</span><b data-f="host"></b></div>
+          <div class="row"><span>Procesador</span><b data-f="proc"></b></div>
+          <div class="row"><span>Memoria</span><b data-f="mem"></b></div>
+          <div class="row"><span>Almacenamiento</span><b data-f="storage"></b></div>
+          <div class="row"><span>Bases de datos</span><b data-f="dbs"></b></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Recursos del servidor</h2>
+        <div class="body">
+          <div id="res-s"></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Recursos de SQL Server</h2>
+        <div class="body">
+          <div id="res-p"></div>
+        </div>
+      </article>
+
+      <article class="card span2">
+        <h2>Alertas y errores recientes</h2>
+        <div class="body">
+          <div class="two">
+            <div><b class="big" id="al-n">0</b><span>alertas activas</span><ul id="al-l"></ul></div>
+            <div><b class="big" id="er-n">0</b><span>errores en las últimas 24 h</span><ul id="er-l"></ul></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card span2">
+        <h2>Utilización del procesador</h2>
+        <div class="body">
+          <div class="tb" style="justify-content:space-between;margin-bottom:10px">
+            <select id="cpu-range" class="isel" aria-label="Rango de tiempo"><option value="2">Últimas 2 horas</option><option value="24">Últimas 24 horas</option><option value="168">Últimos 7 días</option></select>
+            <span class="sel-info" id="cpu-info"></span>
+          </div>
+          <svg class="chart" id="cpu-chart" viewBox="0 0 640 220" role="img" aria-label="Utilización histórica del procesador"></svg>
+        </div>
+      </article>
+      <article class="card">
+        <h2>Espacio asignado: datos vs. log</h2>
+        <div class="body" id="space-box"></div>
+      </article>
+    </section>
+    </div>
+
+    <section id="v-home" class="home">
+      <div><h1>Inicio</h1><p>Accesos rápidos y estado general de tus instancias.</p></div>
+      <div class="quick" id="quick"></div>
+      <div class="homegrid">
+        <article class="card"><h2>Instancias registradas</h2><div class="body" id="inst-list"></div></article>
+        <article class="card"><h2>Visitadas recientemente</h2><div class="body" id="recents"></div></article>
+      </div>
+      <article class="card">
+        <h2>Servidores enrolados</h2>
+        <div class="tbar"><span id="sv-count"></span><button class="btn-add" type="button" id="enroll">+ Enrolar servidor</button></div>
+        <div class="tw">
+          <table class="tbl">
+            <thead><tr><th>Servidor</th><th>Motor</th><th>Edición</th><th>Bases de datos</th><th>Health score</th><th>Último chequeo</th><th>Monitoreo</th></tr></thead>
+            <tbody id="sv-body"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section id="v-dbs" class="home" hidden>
+      <div class="vhead"><div><h1>Bases de datos</h1><p>Administración de bases de datos por instancia.</p></div><select class="isel" aria-label="Instancia"></select></div>
+      <article class="card">
+        <h2>Listado de bases de datos</h2>
+        <div class="tw"><table class="tbl dbt">
+          <thead><tr><th>Nombre</th><th>Modelo de recuperación</th><th>Estado</th><th>Tamaño</th><th>Memoria utilizada</th><th>CPU</th><th>Latencia E/S (IO Stall)</th></tr></thead>
+          <tbody id="db-body"></tbody>
+        </table></div>
+      </article>
+      <article class="card">
+        <h2>Operaciones de almacenamiento</h2>
+        <div class="body">
+          <p class="sel-info" id="db-sel"></p>
+          <div class="tb" style="margin-top:12px">
+            <button class="act" type="button" data-op="copy">Copiar base de datos</button>
+            <button class="act" type="button" data-op="snapshot">Generar snapshot</button>
+            <button class="act" type="button" data-op="move">Mover archivos de datos/log</button>
+            <button class="act" type="button" data-op="drop_snapshot" id="op-drop" hidden>Eliminar snapshot</button>
+            <button class="act" type="button" data-op="exclude" id="op-excl">Excluir del monitoreo</button>
+          </div>
+          <p class="note" id="db-note" role="status" hidden></p>
+        </div>
+      </article>
+      <article class="card">
+        <h2>Operaciones recientes</h2>
+        <div class="tw"><table class="tbl">
+          <thead><tr><th>Fecha</th><th>Operación</th><th>Base</th><th>Estado</th><th>Detalle</th></tr></thead>
+          <tbody id="op-body"></tbody>
+        </table></div>
+      </article>
+    </section>
+
+    <section id="v-cap" class="home" hidden>
+      <div class="vhead"><div><h1>Planeación de capacidad</h1><p>Disponible, utilizado y recomendación por recurso.</p></div><select class="isel" aria-label="Instancia"></select></div>
+      <div class="cg" id="cap-cards"></div>
+      <article class="card">
+        <h2>Proyección de crecimiento del almacenamiento</h2>
+        <div class="body">
+          <div class="kpis" id="pj-k"></div>
+          <svg class="chart" id="pj" viewBox="0 0 640 250" role="img" aria-label="Histórico y proyección de almacenamiento"></svg>
+          <p class="sel-info" style="margin-top:10px">Método: tendencia lineal (mínimos cuadrados) sobre los últimos 12 meses de uso. Línea sólida: histórico. Línea punteada amarilla: proyección a 6 meses.</p>
+        </div>
+      </article>
+    </section>
+
+    <section id="v-queries" class="home" hidden>
+      <div class="vhead"><div><h1>Consultas optimizadas</h1><p>Consultas y objetos analizados, con su recomendación de mejora.</p></div><select class="isel" aria-label="Instancia"></select></div>
+      <article class="card">
+        <h2>Consultas analizadas</h2>
+        <div class="tbar"><input type="search" id="q-filter" class="isel" placeholder="Buscar por objeto, base o recomendación…" aria-label="Buscar" style="flex:1;min-width:220px"><span id="q-count"></span><button class="btn-add" type="button" id="q-run">Analizar ahora</button></div>
+        <div class="tw"><table class="tbl">
+          <thead><tr><th>ID</th><th>Nombre del objeto</th><th>Base de datos</th><th>Mejora estimada</th><th>Fecha del análisis</th><th>Recomendación</th></tr></thead>
+          <tbody id="q-body"></tbody>
+        </table></div>
+      </article>
+      <p class="note" id="q-note" role="status" hidden></p>
+      <p class="sel-info">Método: reglas heurísticas propias sobre las vistas de SQL Server. Índices faltantes (el porcentaje lo estima el optimizador), consultas con SELECT * o con muchas lecturas lógicas por ejecución, y estadísticas con más de 20 % de cambios sin actualizar.</p>
+    </section>
+
+    <section id="v-backup" class="home" hidden>
+      <div class="vhead">
+        <div><h1>Respaldo y recuperación</h1><p>Respaldos, restauraciones y limpieza de la instancia.</p></div>
+        <div class="tb"><select class="isel" aria-label="Instancia"></select><button class="act" type="button" id="bk-clean">Limpiar respaldos antiguos</button><button class="btn-add" type="button" id="bk-new">+ Nuevo respaldo</button></div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Secciones de respaldo">
+        <button class="tab on" role="tab" data-tab="activas" aria-selected="true">Activas<span class="cnt" id="bk-n"></span></button>
+        <button class="tab" role="tab" data-tab="historial" aria-selected="false">Historial</button>
+        <button class="tab" role="tab" data-tab="insight" aria-selected="false">Insight</button>
+      </div>
+      <p class="note" id="bk-note" role="status" hidden></p>
+      <article class="card"><div class="tw" id="bk-panel"></div></article>
+    </section>
+
+    <section id="v-alerts" class="home" hidden>
+      <div class="vhead"><div><h1>Alertas</h1><p>Alertas generadas por las reglas del sistema en cada lectura del servidor.</p></div><select class="isel" aria-label="Instancia"></select></div>
+      <article class="card">
+        <h2>Alertas de la instancia</h2>
+        <div class="tbar"><select id="al-filter" class="isel" aria-label="Filtrar"><option value="act">Solo activas</option><option value="all">Todas</option></select><span id="al-count"></span></div>
+        <div class="tw"><table class="tbl">
+          <thead><tr><th>Nivel</th><th>Mensaje</th><th>Generada</th><th>Estado</th></tr></thead>
+          <tbody id="al-body"></tbody>
+        </table></div>
+      </article>
+      <p class="sel-info">Reglas (los umbrales de disco, procesador, memoria y respaldos se ajustan en Configuración; los de fábrica son disco 70 % y 85 %, procesador 90 %, memoria 95 % y 7 días sin respaldo): servidor sin respuesta, errores severos en las últimas 24 horas y predicción de saturación del almacenamiento en menos de 12 meses.</p>
+    </section>
+
+    <section id="v-errors" class="home" hidden>
+      <div class="vhead"><div><h1>Errores y alertas severas</h1><p>Errores leídos del log de errores de SQL Server.</p></div><select class="isel" aria-label="Instancia"></select></div>
+      <article class="card">
+        <h2>Errores del servidor</h2>
+        <div class="tbar"><input type="search" id="er-filter" class="isel" placeholder="Buscar por origen, identificador o mensaje…" aria-label="Buscar" style="flex:1;min-width:220px"><select id="er-sev" class="isel" aria-label="Gravedad"><option value="0">Todas las gravedades</option><option value="17">Severos (17 o más)</option><option value="11">Gravedad 11 a 16</option></select><span id="er-count"></span><button class="btn-add" type="button" id="er-sync">Actualizar</button></div>
+        <div class="tw"><table class="tbl">
+          <thead><tr><th>Origen</th><th>Id. de error</th><th>Gravedad</th><th>Generado</th><th>Mensaje</th></tr></thead>
+          <tbody id="er-body"></tbody>
+        </table></div>
+      </article>
+      <p class="note" id="er-note" role="status" hidden></p>
+    </section>
+
+    <section id="v-trace" class="home" hidden>
+      <div class="vhead"><div><h1>Análisis de trazas</h1><p>Eventos capturados con Extended Events, correlacionados con los objetos de la base de datos.</p></div><select class="isel" aria-label="Instancia"></select></div>
+      <article class="card">
+        <h2>Captura de eventos</h2>
+        <div class="body">
+          <div class="tb"><span class="sem" id="tr-state"></span><button class="act" type="button" id="tr-start">Iniciar captura</button><button class="act" type="button" id="tr-stop">Detener captura</button><button class="act" type="button" id="tr-read">Leer eventos</button><button class="act" type="button" id="tr-drop">Eliminar sesión</button></div>
+          <p class="sel-info" style="margin-top:10px">La sesión registra errores (gravedad 11 o más), interbloqueos (deadlocks) y consultas de más de 1 segundo. Los eventos se guardan al presionar «Leer eventos».</p>
+          <p class="note" id="tr-note" role="status" hidden></p>
+        </div>
+      </article>
+      <article class="card">
+        <h2>Objetos más involucrados</h2>
+        <div class="tw"><table class="tbl">
+          <thead><tr><th>Objeto</th><th>Base de datos</th><th>Eventos</th><th>Tipos de evento</th></tr></thead>
+          <tbody id="tr-obj"></tbody>
+        </table></div>
+      </article>
+      <article class="card">
+        <h2>Eventos capturados</h2>
+        <div class="tbar"><input type="search" id="tr-filter" class="isel" placeholder="Buscar por objeto, base, usuario o texto…" aria-label="Buscar" style="flex:1;min-width:220px"><select id="tr-kind" class="isel" aria-label="Tipo"><option value="">Todos los tipos</option><option>Error</option><option>Deadlock</option><option>Consulta lenta</option></select><span id="tr-count"></span></div>
+        <div class="tw"><table class="tbl">
+          <thead><tr><th>Fecha</th><th>Tipo</th><th>Base de datos</th><th>Objetos involucrados</th><th>Usuario y aplicación</th><th>Resumen</th></tr></thead>
+          <tbody id="tr-body"></tbody>
+        </table></div>
+      </article>
+    </section>
+
+    <section id="v-security" class="home" hidden>
+      <div class="vhead"><div><h1>Control de acceso</h1><p>Usuarios de la plataforma, roles, instancias asignadas y bitácora de actividad.</p></div></div>
+      <div class="cg" id="sec-kpis"></div>
+      <div class="tabs" role="tablist" aria-label="Secciones de seguridad">
+        <button class="stab on" role="tab" data-stab="users" aria-selected="true">Usuarios</button>
+        <button class="stab" role="tab" data-stab="log" aria-selected="false">Bitácora de actividad</button>
+      </div>
+      <p class="note" id="sec-note" role="status" hidden></p>
+      <article class="card" id="sec-users">
+        <div class="tbar"><input type="search" id="us-filter" class="isel" placeholder="Buscar usuario, nombre o correo…" aria-label="Buscar" style="flex:1;min-width:220px"><span id="us-count"></span><button class="btn-add" type="button" id="us-new">+ Nuevo usuario</button></div>
+        <div class="tw"><table class="tbl">
+          <thead><tr><th>Nombre</th><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Expira</th><th>Último acceso</th><th>Instancias</th><th></th></tr></thead>
+          <tbody id="us-body"></tbody>
+        </table></div>
+      </article>
+      <article class="card" id="sec-log" hidden>
+        <div class="tbar"><input type="search" id="lg-filter" class="isel" placeholder="Buscar por usuario, acción o instancia…" aria-label="Buscar" style="flex:1;min-width:220px"><select id="lg-kind" class="isel" aria-label="Categoría"><option value="">Todas las categorías</option><option value="sesion">Sesión</option><option value="config">Configuración</option><option value="critica">Operaciones críticas</option><option value="usuarios">Usuarios</option></select><span id="lg-count"></span><button class="act" type="button" id="lg-refresh">Actualizar</button></div>
+        <div class="tw"><table class="tbl">
+          <thead><tr><th>Fecha</th><th>Usuario</th><th>Categoría</th><th>Acción</th><th>Instancia</th><th>IP</th></tr></thead>
+          <tbody id="lg-body"></tbody>
+        </table></div>
+      </article>
+    </section>
+
+    <section id="v-config" class="home" hidden>
+      <div class="vhead"><div><h1>Configuración</h1><p>Conexión del servidor, umbrales de alertas y baja de la instancia.</p></div><select class="isel" aria-label="Instancia"></select></div>
+      <article class="card">
+        <h2>Conexión del servidor</h2>
+        <form id="cf-form" class="cfbody" novalidate>
+          <div class="g2">
+            <div class="fld"><label for="c-alias">Nombre o alias</label><input id="c-alias" name="alias" autocomplete="off"></div>
+            <div class="fld"><label for="c-host">Dirección del servidor</label><input id="c-host" name="host" autocomplete="off"></div>
+            <div class="fld"><label for="c-port">Puerto</label><input id="c-port" name="port" inputmode="numeric"></div>
+            <div class="fld"><label for="c-plat">Plataforma</label><select id="c-plat" name="platform"><option value="onpremise">On-premise</option><option value="cloud">Nube</option><option value="container">Contenedor</option></select></div>
+            <div class="fld"><label for="c-user">Usuario</label><input id="c-user" name="username" autocomplete="off"></div>
+            <div class="fld"><label for="c-pass">Contraseña</label><input id="c-pass" name="password" type="password" autocomplete="new-password" placeholder="Vacía = conservar la actual"></div>
+          </div>
+          <details class="adv">
+            <summary>Opciones avanzadas</summary>
+            <label class="chk"><input type="checkbox" name="encrypt"> Cifrar la conexión</label>
+            <label class="chk"><input type="checkbox" name="trust_cert"> Confiar en el certificado del servidor</label>
+            <div class="g2">
+              <div class="fld"><label for="c-osu">Usuario administrador del SO (opcional)</label><input id="c-osu" name="os_user" autocomplete="off"></div>
+              <div class="fld"><label for="c-osp">Contraseña del SO (opcional)</label><input id="c-osp" name="os_password" type="password" autocomplete="new-password" placeholder="Vacía = conservar la actual"></div>
+            </div>
+          </details>
+          <label class="chk"><input type="checkbox" name="sin_probar"> Guardar sin probar la conexión (úsalo si el servidor está apagado)</label>
+          <p class="note" id="cf-note" role="status" hidden></p>
+          <div class="tb"><button class="btn-add" type="submit" id="cf-go">Guardar cambios</button></div>
+        </form>
+      </article>
+      <article class="card">
+        <h2>Umbrales de alertas</h2>
+        <form id="th-form" class="cfbody" novalidate>
+          <div class="g2">
+            <div class="fld"><label for="t-dw">Disco: advertencia (%)</label><input id="t-dw" name="disk_warn" inputmode="numeric"></div>
+            <div class="fld"><label for="t-dc">Disco: crítica (%)</label><input id="t-dc" name="disk_crit" inputmode="numeric"></div>
+            <div class="fld"><label for="t-cpu">Procesador: crítica (%)</label><input id="t-cpu" name="cpu_crit" inputmode="numeric"></div>
+            <div class="fld"><label for="t-mem">Memoria: crítica (%)</label><input id="t-mem" name="mem_crit" inputmode="numeric"></div>
+            <div class="fld"><label for="t-bk">Días sin respaldo antes de alertar</label><input id="t-bk" name="backup_days" inputmode="numeric"></div>
+          </div>
+          <p class="note" id="th-note" role="status" hidden></p>
+          <div class="tb"><button class="btn-add" type="submit" id="th-go">Guardar umbrales</button><button class="act" type="button" id="th-reset">Restablecer valores</button></div>
+        </form>
+      </article>
+      <article class="card">
+        <h2>Eliminar servidor de la plataforma</h2>
+        <div class="cfbody">
+          <p class="sel-info">Se borran de la plataforma el historial, las alertas, los errores y las trazas de esta instancia. No se modifica el servidor SQL ni se eliminan sus bases de datos o respaldos.</p>
+          <div class="fld"><label for="dl-conf">Para confirmar, escribe el alias del servidor</label><input id="dl-conf" autocomplete="off"></div>
+          <p class="note srv-err" id="dl-note" role="alert" hidden></p>
+          <div class="tb"><button class="btn-add" type="button" id="dl-go" style="background:#d94f5c">Eliminar servidor</button></div>
+        </div>
+      </article>
+    </section>
+
+    <section id="v-recs" class="home" hidden>
+      <div class="vhead"><div><h1>Recomendaciones</h1><p>Sugerencias generadas con reglas propias sobre los datos de la instancia.</p></div><select class="isel" aria-label="Instancia"></select></div>
+      <article class="card">
+        <h2>Recomendaciones de la instancia</h2>
+        <div class="tbar"><select id="rc-prio" class="isel" aria-label="Prioridad"><option value="">Todas las prioridades</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select><span id="rc-count"></span><button class="btn-add" type="button" id="rc-refresh">Actualizar</button></div>
+        <div id="rc-list"></div>
+      </article>
+    </section>
+
+    <section id="v-perf" class="home" hidden>
+      <div class="vhead"><div><h1>Desempeño</h1><p>Consultas con más CPU y lecturas, y esperas principales del servidor.</p></div><div class="tb"><select class="isel" aria-label="Instancia"></select><button class="btn-add" type="button" id="pf-refresh">Actualizar</button></div></div>
+      <p class="note srv-err" id="pf-note" role="alert" hidden></p>
+      <article class="card">
+        <h2>Consultas con más uso de CPU</h2>
+        <div class="tw"><table class="tbl"><thead><tr><th>Base</th><th>Objeto o consulta</th><th>Ejecuciones</th><th>CPU total</th><th>Duración promedio</th><th>Lecturas</th></tr></thead><tbody id="pf-cpu"></tbody></table></div>
+      </article>
+      <article class="card">
+        <h2>Consultas con más lecturas</h2>
+        <div class="tw"><table class="tbl"><thead><tr><th>Base</th><th>Objeto o consulta</th><th>Ejecuciones</th><th>CPU total</th><th>Duración promedio</th><th>Lecturas</th></tr></thead><tbody id="pf-reads"></tbody></table></div>
+      </article>
+      <article class="card">
+        <h2>Esperas principales</h2>
+        <div class="tw"><table class="tbl"><thead><tr><th>Tipo de espera</th><th>Porcentaje del total</th><th>Tiempo acumulado</th><th>Tareas</th><th>Interpretación</th></tr></thead><tbody id="pf-waits"></tbody></table></div>
+      </article>
+      <p class="sel-info">Los valores son acumulados desde el último reinicio del servicio; las consultas aparecen mientras su plan siga en la caché. Se excluyen las esperas inofensivas del sistema.</p>
+    </section>
+
+    <section id="v-classify" class="home" hidden>
+      <div class="vhead"><div><h1>Clasificación de datos</h1><p>Columnas sensibles clasificadas con la función nativa de SQL Server y sugerencias por nombre de columna.</p></div><div class="tb"><select class="isel" aria-label="Instancia"></select><button class="btn-add" type="button" id="cl-refresh">Actualizar</button></div></div>
+      <p class="note" id="cl-note" role="status" hidden></p>
+      <article class="card">
+        <h2>Columnas clasificadas</h2>
+        <div class="tw"><table class="tbl"><thead><tr><th>Base</th><th>Columna</th><th>Etiqueta</th><th>Tipo de información</th><th>Rango</th><th></th></tr></thead><tbody id="cl-exist"></tbody></table></div>
+      </article>
+      <article class="card">
+        <h2>Columnas sensibles sugeridas</h2>
+        <div class="tw"><table class="tbl"><thead><tr><th>Base</th><th>Columna</th><th>Tipo de dato</th><th>Categoría sugerida</th><th>Etiqueta</th><th>Rango</th><th></th></tr></thead><tbody id="cl-sug"></tbody></table></div>
+      </article>
+      <p class="sel-info">Las sugerencias salen de reglas sobre el nombre de la columna (correo, teléfono, contraseña, tarjeta, CURP, salario, etc.). Al clasificar, SQL Server guarda la etiqueta como metadato de la columna.</p>
+    </section>
+
+    <section id="v-warn" class="home" hidden>
+      <div class="vhead"><div><h1>Advertencias y predicciones</h1><p>Proyección lineal simple de almacenamiento, errores y procesador.</p></div><select class="isel" aria-label="Instancia"></select></div>
+      <article class="card">
+        <h2>Indicadores y predicción</h2>
+        <div class="tw"><table class="tbl"><thead><tr><th>Indicador</th><th>Valor actual</th><th>Tendencia</th><th>Predicción</th><th>Nivel</th></tr></thead><tbody id="wn-body"></tbody></table></div>
+      </article>
+      <p class="sel-info">Método: tendencia lineal (mínimos cuadrados). Almacenamiento: últimos meses de uso. Errores: conteo diario de los últimos 14 días. Procesador: promedio diario de los últimos 7 días.</p>
+    </section>
+
+    <section id="v-soon" class="home" hidden>
+      <div><h1 id="soon-t"></h1><p>Esta sección ya está en el menú; su pantalla se agrega en las siguientes unidades del proyecto.</p></div>
+    </section>
+    <datalist id="tag-sug"><option value="Producción"><option value="Datos confidenciales"><option value="Crítico"><option value="Desarrollo"><option value="Pruebas"></datalist>
+  </main>
+</div>
+<dialog id="enroll-dlg" aria-labelledby="enroll-title">
+  <form id="enroll-form" novalidate>
+    <h2 class="dh" id="enroll-title">Enrolar un nuevo servidor</h2>
+    <div class="dbody">
+      <div class="g2">
+        <div class="fld"><label for="e-alias-i">Nombre o alias</label><input id="e-alias-i" name="alias" autocomplete="off" aria-describedby="e-alias" aria-invalid="false"><p class="err" id="e-alias"></p></div>
+        <div class="fld"><label for="e-host-i">Dirección del servidor</label><input id="e-host-i" name="host" placeholder="192.168.1.50" autocomplete="off" aria-describedby="e-host" aria-invalid="false"><p class="err" id="e-host"></p></div>
+        <div class="fld"><label for="e-port-i">Puerto</label><input id="e-port-i" name="port" value="1433" inputmode="numeric" aria-describedby="e-port" aria-invalid="false"><p class="err" id="e-port"></p></div>
+        <div class="fld"><label for="e-plat-i">Plataforma</label><select id="e-plat-i" name="platform"><option value="onpremise">On-premise</option><option value="cloud">Nube</option><option value="container">Contenedor</option></select></div>
+        <div class="fld"><label for="e-acc-i">Modo de acceso</label><select id="e-acc-i" name="access_mode"><option value="direct">Conexión directa (TCP/IP)</option><option value="ssh" disabled>Túnel SSH (próximamente)</option><option value="vpn" disabled>VPN (próximamente)</option></select></div>
+        <div class="fld"><label for="e-auth-i">Tipo de autenticación</label><select id="e-auth-i" name="auth_type"><option value="sql">Autenticación de SQL Server</option><option value="windows" disabled>Autenticación de Windows (próximamente)</option></select></div>
+        <div class="fld"><label for="e-user-i">Usuario</label><input id="e-user-i" name="username" autocomplete="off" aria-describedby="e-username" aria-invalid="false"><p class="err" id="e-username"></p></div>
+        <div class="fld"><label for="e-pass-i">Contraseña</label><input id="e-pass-i" name="password" type="password" autocomplete="new-password" aria-describedby="e-password" aria-invalid="false"><p class="err" id="e-password"></p></div>
+      </div>
+      <details class="adv">
+        <summary>Opciones avanzadas</summary>
+        <label class="chk"><input type="checkbox" name="encrypt" checked> Cifrar la conexión</label>
+        <label class="chk"><input type="checkbox" name="trust_cert" checked> Confiar en el certificado del servidor</label>
+        <div class="g2">
+          <div class="fld"><label for="e-osu-i">Usuario administrador del SO (opcional)</label><input id="e-osu-i" name="os_user" autocomplete="off"></div>
+          <div class="fld"><label for="e-osp-i">Contraseña del SO (opcional)</label><input id="e-osp-i" name="os_password" type="password" autocomplete="new-password"></div>
+        </div>
+      </details>
+      <p class="note" id="enroll-note" role="alert" hidden></p>
+    </div>
+    <div class="dfoot">
+      <button type="button" class="act" id="enroll-cancel">Cancelar</button>
+      <button type="submit" class="btn-add" id="enroll-go">Probar y enrolar</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="us-dlg" aria-labelledby="us-title">
+  <form id="us-form" novalidate>
+    <h2 class="dh" id="us-title">Nuevo usuario</h2>
+    <div class="dbody">
+      <div class="g2">
+        <div class="fld"><label for="u-full">Nombre completo</label><input id="u-full" name="full_name" autocomplete="off"></div>
+        <div class="fld"><label for="u-user">Usuario</label><input id="u-user" name="username" autocomplete="off"></div>
+        <div class="fld"><label for="u-mail">Correo electrónico</label><input id="u-mail" name="email" type="email" autocomplete="off"></div>
+        <div class="fld"><label for="u-role">Rol</label><select id="u-role" name="role"><option value="user">Usuario</option><option value="admin">Administrador</option></select></div>
+        <div class="fld"><label for="u-exp">Fecha de expiración (opcional)</label><input id="u-exp" name="expires" type="date"></div>
+        <div class="fld" id="u-pass-box"><label for="u-pass">Contraseña (opcional)</label><input id="u-pass" name="password" type="password" autocomplete="new-password" placeholder="Vacía = se genera una temporal"></div>
+      </div>
+      <label class="chk"><input type="checkbox" name="active" checked> Cuenta habilitada</label>
+      <div><b>Acceso a instancias</b><p class="sel-info" id="u-inst-hint"></p><div id="u-inst" class="inst-list"></div></div>
+      <p class="note srv-err" id="us-note" role="alert" hidden></p>
+    </div>
+    <div class="dfoot"><button type="button" class="act" id="us-cancel">Cancelar</button><button type="submit" class="btn-add" id="us-go">Guardar</button></div>
+  </form>
+</dialog>
+<dialog id="tp-dlg" aria-labelledby="tp-title">
+  <div>
+    <h2 class="dh" id="tp-title">Contraseña temporal</h2>
+    <div class="dbody">
+      <p id="tp-info"></p>
+      <div class="tp"><code id="tp-pass"></code><button class="rowbtn" type="button" id="tp-copy">Copiar</button></div>
+      <p class="note">Se muestra una sola vez. El usuario deberá cambiarla al iniciar sesión.</p>
+    </div>
+    <div class="dfoot"><button type="button" class="btn-add" id="tp-close">Entendido</button></div>
+  </div>
+</dialog>
+<dialog id="pw-dlg" aria-labelledby="pw-title">
+  <form id="pw-form" novalidate>
+    <h2 class="dh" id="pw-title">Cambiar mi contraseña</h2>
+    <div class="dbody">
+      <p class="note" id="pw-force" hidden>Tu contraseña es temporal: debes cambiarla para continuar.</p>
+      <div class="fld"><label for="pw-cur">Contraseña actual</label><input id="pw-cur" name="current" type="password" autocomplete="current-password"></div>
+      <div class="fld"><label for="pw-new">Contraseña nueva</label><input id="pw-new" name="new" type="password" autocomplete="new-password"><p class="sel-info">8 caracteres como mínimo, una mayúscula y un número.</p></div>
+      <div class="fld"><label for="pw-conf">Confirmar contraseña nueva</label><input id="pw-conf" name="confirm" type="password" autocomplete="new-password"></div>
+      <p class="note srv-err" id="pw-note" role="alert" hidden></p>
+    </div>
+    <div class="dfoot"><button type="button" class="act" id="pw-cancel">Cancelar</button><button type="submit" class="btn-add" id="pw-go">Guardar contraseña</button></div>
+  </form>
+</dialog>
+<dialog id="nt-dlg" aria-labelledby="nt-title">
+  <div>
+    <h2 class="dh" id="nt-title">Notificaciones</h2>
+    <div class="dbody" id="nt-list" style="padding:8px 12px"></div>
+    <div class="dfoot"><button type="button" class="act" id="nt-read">Marcar todas como leídas</button><button type="button" class="btn-add" id="nt-close">Cerrar</button></div>
+  </div>
+</dialog>
+<dialog id="bk-dlg" aria-labelledby="bk-title">
+  <form id="bk-form" novalidate>
+    <h2 class="dh" id="bk-title">Nuevo respaldo</h2>
+    <div class="dbody">
+      <div class="g2">
+        <div class="fld"><label for="b-db">Base de datos</label><select id="b-db" name="db"></select></div>
+        <div class="fld"><label for="b-type">Tipo de respaldo</label><select id="b-type" name="type"><option value="full">Completo</option><option value="diff">Diferencial</option><option value="log">De log de transacciones</option></select></div>
+        <div class="fld"><label for="b-dest">Destino</label><select id="b-dest" name="dest"><option value="local">Almacenamiento local (disco de la VM)</option><option value="remote">Almacenamiento remoto (ruta UNC)</option></select></div>
+        <div class="fld" id="bk-remote" hidden><label for="b-rem">Ruta remota</label><input id="b-rem" name="remote_path" placeholder="\\servidor\recurso\carpeta" autocomplete="off"></div>
+      </div>
+      <div>
+        <label class="chk"><input type="checkbox" name="compression"> Comprimir el respaldo</label>
+        <label class="chk"><input type="checkbox" name="truncate" checked> Truncar el log después del respaldo (solo respaldos de log)</label>
+        <label class="chk"><input type="checkbox" name="copy_only"> Solo copia (COPY_ONLY): no altera la cadena de respaldos</label>
+        <label class="chk"><input type="checkbox" name="encrypt"> Cifrar el respaldo (AES-256 con un certificado del servidor)</label>
+      </div>
+      <p class="note srv-err" id="bk-dnote" role="alert" hidden></p>
+    </div>
+    <div class="dfoot"><button type="button" class="act" id="bk-cancel">Cancelar</button><button type="submit" class="btn-add" id="bk-go">Iniciar respaldo</button></div>
+  </form>
+</dialog>
+<dialog id="rs-dlg" aria-labelledby="rs-title">
+  <form id="rs-form" novalidate>
+    <h2 class="dh" id="rs-title">Restaurar respaldo</h2>
+    <div class="dbody">
+      <p class="sel-info" id="rs-info"></p>
+      <div class="fld"><label for="r-new">Nombre de la base restaurada</label><input id="r-new" name="new_name" autocomplete="off"></div>
+      <label class="chk"><input type="checkbox" name="overwrite"> Sobrescribir la base original</label>
+      <div class="fld" id="rs-conf" hidden><label for="r-conf">Para confirmar, escribe el nombre de la base original</label><input id="r-conf" name="confirm" autocomplete="off"></div>
+      <p class="note srv-err" id="rs-note" role="alert" hidden></p>
+    </div>
+    <div class="dfoot"><button type="button" class="act" id="rs-cancel">Cancelar</button><button type="submit" class="btn-add" id="rs-go">Restaurar</button></div>
+  </form>
+</dialog>
+<dialog id="cl-dlg" aria-labelledby="cl-title">
+  <form id="cl-form" novalidate>
+    <h2 class="dh" id="cl-title">Limpiar respaldos antiguos</h2>
+    <div class="dbody">
+      <div class="fld"><label for="c-days">Eliminar respaldos con más de (días)</label><input id="c-days" name="days" value="7" inputmode="numeric"></div>
+      <label class="chk"><input type="checkbox" name="delete_files" checked> Eliminar también los archivos del disco de la VM</label>
+      <p class="note">Solo se consideran los respaldos registrados por este panel. Al borrar archivos, SQL Server elimina de la carpeta de cada respaldo los archivos de respaldo (.bak, .dif, .trn) anteriores a la fecha de corte, aunque los haya creado otra herramienta. Con 0 días se eliminan todos.</p>
+      <p class="note srv-err" id="cl-note" role="alert" hidden></p>
+    </div>
+    <div class="dfoot"><button type="button" class="act" id="cl-cancel">Cancelar</button><button type="submit" class="btn-add" id="cl-go">Limpiar</button></div>
+  </form>
+</dialog>
+<dialog id="move-dlg" aria-labelledby="move-title">
+  <form id="move-form" novalidate>
+    <h2 class="dh" id="move-title">Mover archivos de datos/log</h2>
+    <div class="dbody">
+      <p class="sel-info" id="move-info"></p>
+      <p class="note">Se genera un respaldo COPY_ONLY y se restaura la base indicando nuevas rutas para sus archivos. La base queda sin conexión unos segundos.</p>
+      <div class="g2">
+        <div class="fld"><label for="m-data-i">Carpeta para los archivos de datos</label><input id="m-data-i" name="data_dir" value="E:\SQLMove"></div>
+        <div class="fld"><label for="m-log-i">Carpeta para el archivo de log</label><input id="m-log-i" name="log_dir" value="F:\SQLMove"></div>
+      </div>
+      <div class="fld"><label for="m-conf-i">Para confirmar, escribe el nombre de la base</label><input id="m-conf-i" name="confirm" autocomplete="off" aria-describedby="m-confirm"><p class="err" id="m-confirm"></p></div>
+      <p class="note srv-err" id="move-note" role="alert" hidden></p>
+    </div>
+    <div class="dfoot">
+      <button type="button" class="act" id="move-cancel">Cancelar</button>
+      <button type="submit" class="btn-add" id="move-go">Mover archivos</button>
+    </div>
+  </form>
+</dialog>
+<script src="{% static 'practica/js/dashboard.js' %}"></script>
+</body>
+</html>
