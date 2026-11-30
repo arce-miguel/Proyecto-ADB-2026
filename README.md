@@ -49,6 +49,7 @@ Proyecto integrador de la asignatura **Administración de Bases de Datos**. Toma
 13. [Pruebas](#13-pruebas)
 14. [Solución de problemas](#14-solución-de-problemas)
 15. [Limitaciones conocidas](#15-limitaciones-conocidas)
+16. [Referencias](#16-Referencias)
 
 ---
 
@@ -468,7 +469,7 @@ Los scripts de `docs/pruebas/` se ejecutan en SSMS y crean una base de datos pro
 
 ---
 
-**Referencias**
+## 16. Referencias
 
 - AI-DBA for SQL Server. (2024). *Webinar: Plataforma AI-DBA versión 2.1*. YouTube.
 - AI-DBA Software Inc. Sitio oficial: <https://www.ai-dba.net>
