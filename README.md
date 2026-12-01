@@ -1,30 +1,61 @@
 
 # Panel de Administración y Monitoreo de SQL Server
 
-Sistema web para la administración, monitoreo y mantenimiento de instancias de Microsoft SQL Server desde una interfaz centralizada.
+> Sistema web para la administración, monitoreo y mantenimiento de instancias de Microsoft SQL Server desde una interfaz centralizada.
 
-## 1. Información general
+---
 
-| Concepto | Información |
-|---|---|
-| Institución | Instituto Tecnológico de Tijuana |
-| Carrera | Ingeniería en Sistemas Computacionales |
-| Asignatura | Administración de Bases de Datos |
-| Proyecto | Panel de Administración y Monitoreo de SQL Server |
-| Repositorio | [Proyecto-ADB-2026](https://github.com/arce-miguel/Proyecto-ADB-2026) |
-| Video demostrativo | Pendiente de agregar |
+### Información General del Proyecto
 
-## 2. Descripción del proyecto
+| Recurso | Detalle / Enlace |
+| :--- | :--- |
+| **Institución** | Instituto Tecnológico de Tijuana |
+| **Carrera** | Ingeniería en Sistemas Computacionales |
+| **Asignatura** | Administración de Bases de Datos |
+| **Proyecto** | Panel de Administración y Monitoreo de SQL Server |
+| **Repositorio** | [Proyecto-ADB-2026](https://github.com/arce-miguel/Proyecto-ADB-2026) |
+| **Video demostrativo** | Pendiente de agregar |
+
+---
+
+### Equipo de Desarrollo
+
+| Integrante | Rol y Responsabilidades |
+| :--- | :--- |
+| **Arce Benitez Miguel Angel** | Desarrollo e implementación del sistema. |
+| **Perez Ramirez Uber Mauricio** | README, manual técnico y diagrama de arquitectura. |
+| **Peña Gonzales Isaac Hilario** | Manual de usuario y bitácora de pruebas. |
+| **Velazquez Montiel Jose Alberto** | Diagrama entidad-relación y reporte final. |
+
+---
+
+## Contenido
+
+1. [Descripción del proyecto](#1-descripción-del-proyecto)
+2. [Objetivo general](#2-objetivo-general)
+3. [Funcionalidades principales](#3-funcionalidades-principales)
+4. [Tecnologías utilizadas](#4-tecnologías-utilizadas)
+5. [Arquitectura del sistema](#5-arquitectura-del-sistema)
+6. [Requisitos del sistema](#6-requisitos-del-sistema)
+7. [Instalación y ejecución](#7-instalación-y-ejecución)
+8. [Seguridad del sistema](#8-seguridad-del-sistema)
+9. [Limitaciones](#9-limitaciones)
+10. [Documentación del proyecto](#10-documentación-del-proyecto)
+11. [Referencias](#11-referencias)
+
+---
+
+## 1. Descripción del proyecto
 
 El proyecto consiste en una aplicación web que permite administrar y monitorear instancias de SQL Server, facilitando la consulta de información, el análisis del rendimiento, la gestión del almacenamiento, la generación de respaldos y el control de acceso de usuarios.
 
 El sistema fue desarrollado como proyecto integrador de la asignatura Administración de Bases de Datos, tomando como referencia funcional la plataforma AI-DBA presentada en el webinar de la versión 2.1.
 
-## 3. Objetivo general
+## 2. Objetivo general
 
 Desarrollar una herramienta web que facilite la administración de bases de datos mediante la centralización de operaciones de monitoreo, mantenimiento, seguridad y análisis del rendimiento de instancias de SQL Server.
 
-## 4. Funcionalidades principales
+## 3. Funcionalidades principales
 
 - Registro y administración de instancias de SQL Server.
 - Monitoreo del procesador, memoria y almacenamiento.
@@ -42,7 +73,7 @@ Desarrollar una herramienta web que facilite la administración de bases de dato
 - Registro de actividades y operaciones.
 - Recomendaciones de rendimiento.
 
-## 5. Tecnologías utilizadas
+## 4. Tecnologías utilizadas
 
 | Tecnología | Función |
 |---|---|
@@ -62,7 +93,7 @@ Desarrollar una herramienta web que facilite la administración de bases de dato
 | VirtualBox | Virtualización del servidor. |
 | GitHub | Control de versiones y almacenamiento del código fuente. |
 
-## 6. Arquitectura del sistema
+## 5. Arquitectura del sistema
 
 El sistema se encuentra organizado en tres capas principales:
 
@@ -71,7 +102,6 @@ El sistema se encuentra organizado en tres capas principales:
 - **Capa de datos:** integrada por SQLite para los datos internos de la aplicación y SQL Server para las instancias administradas.
 
 La comunicación con SQL Server se realiza mediante pyodbc y Microsoft ODBC Driver 18.
-
 
 ### Diagrama de arquitectura
 
@@ -113,8 +143,7 @@ El sistema cuenta con un recolector periódico encargado de actualizar las métr
 
 La capa de servicios centraliza la comunicación con SQL Server, mientras que Django procesa las solicitudes, valida los permisos y proporciona la información a la interfaz web.
 
-
-## 7. Requisitos del sistema
+## 6. Requisitos del sistema
 
 ### Equipo de la aplicación
 
@@ -136,25 +165,25 @@ La capa de servicios centraliza la comunicación con SQL Server, mientras que Dj
 - Usuario con los permisos necesarios para las operaciones.
 - Carpetas configuradas para respaldos y snapshots.
 
-## 8. Instalación y ejecución
+## 7. Instalación y ejecución
 
 Las siguientes instrucciones corresponden al entorno Linux descrito en la documentación original del proyecto.
 
-### 8.1. Clonar el repositorio
+### 7.1. Clonar el repositorio
 
 ```bash
 git clone https://github.com/arce-miguel/Proyecto-ADB-2026.git
 cd Proyecto-ADB-2026
 ```
 
-### 8.2. Crear un entorno virtual
+### 7.2. Crear un entorno virtual
 
 ```bash
 python3 -m venv venv
 source venv/bin/activate
 ```
 
-### 8.3. Instalar las dependencias
+### 7.3. Instalar las dependencias
 
 Instalar previamente Microsoft ODBC Driver 18 y las dependencias del sistema operativo.
 
@@ -164,7 +193,7 @@ Si el repositorio contiene el archivo requirements.txt, ejecutar:
 pip install -r requirements.txt
 ```
 
-### 8.4. Configurar la aplicación
+### 7.4. Configurar la aplicación
 
 Revisar el archivo `config/settings.py` y verificar los siguientes elementos:
 
@@ -175,14 +204,14 @@ Revisar el archivo `config/settings.py` y verificar los siguientes elementos:
 - Rutas de respaldos y snapshots.
 - Configuración de la base de datos interna.
 
-### 8.5. Aplicar las migraciones
+### 7.5. Aplicar las migraciones
 
 ```bash
 python manage.py makemigrations project
 python manage.py migrate
 ```
 
-### 8.6. Ejecutar el servidor web
+### 7.6. Ejecutar el servidor web
 
 ```bash
 python manage.py runserver
@@ -192,7 +221,7 @@ Abrir la siguiente dirección en el navegador:
 
 http://127.0.0.1:8000/
 
-### 8.7. Configurar el usuario administrador
+### 7.7. Configurar el usuario administrador
 
 Registrar una cuenta desde la interfaz de la aplicación y ejecutar:
 
@@ -200,7 +229,7 @@ Registrar una cuenta desde la interfaz de la aplicación y ejecutar:
 python manage.py make_admin nombre_usuario
 ```
 
-### 8.8. Iniciar el monitoreo periódico
+### 7.8. Iniciar el monitoreo periódico
 
 Desde otra terminal, con el entorno virtual activado, ejecutar:
 
@@ -210,7 +239,7 @@ python manage.py collect_all --cada 60
 
 Este comando permite actualizar periódicamente las métricas, alertas y registros de las instancias.
 
-## 9. Seguridad del sistema
+## 8. Seguridad del sistema
 
 El sistema contempla los siguientes mecanismos de seguridad:
 
@@ -233,7 +262,7 @@ El sistema contempla los siguientes mecanismos de seguridad:
 
 Las credenciales y claves de seguridad no deben publicarse en el repositorio.
 
-## 10. Limitaciones
+## 9. Limitaciones
 
 - La conexión utiliza autenticación de SQL Server.
 - La autenticación de Windows, SSH y VPN no se encuentran implementadas.
@@ -243,7 +272,7 @@ Las credenciales y claves de seguridad no deben publicarse en el repositorio.
 - SQLite se utiliza como base de datos interna para el entorno de laboratorio.
 - El uso de permisos administrativos amplios en SQL Server corresponde al entorno de pruebas y no se recomienda para producción.
 
-## 11. Documentación del proyecto
+## 10. Documentación del proyecto
 
 La documentación complementaria del proyecto contempla:
 
@@ -255,17 +284,7 @@ La documentación complementaria del proyecto contempla:
 - Reporte final del proyecto.
 - Video demostrativo de máximo cinco minutos.
 
-## 12. Integrantes del equipo
-
-| Integrante | Responsabilidades |
-|---|---|
-| Arce Benitez Miguel Angel | Desarrollo e implementación del sistema. |
-| Perez Ramirez Uber Mauricio | README, manual técnico y diagrama de arquitectura. |
-| Peña Gonzales Isaac Hilario | Manual de usuario y bitácora de pruebas.  |
-| Velazquez Montiel Jose Alberto | Diagrama entidad-relación y reporte final. |
-
-
-## 13. Referencias
+## 11. Referencias
 
 - AI-DBA for SQL Server. (2024). *Webinar: Plataforma AI-DBA versión 2.1*. YouTube.
 
@@ -278,7 +297,6 @@ La documentación complementaria del proyecto contempla:
 - Django Software Foundation. *Documentación de Django*. https://docs.djangoproject.com
 
 - Python Software Foundation. *Documentación de Python*. https://docs.python.org/
-
 
 ---
 
